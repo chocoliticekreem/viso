@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createEngine, similarity } from '../lib/engine.mjs';
+import { createEngine, similarity, normaliseBayEvent } from '../lib/engine.mjs';
+
+test('null fields from Viso mean unknown, not empty or false', () => {
+  const ev = normaliseBayEvent({ bay: 2, occupied: null, staff_stop: null, distress: null, occupant: null });
+  assert.equal(ev.occupied, undefined);
+  assert.equal(ev.staff_stop, false);
+  assert.equal(ev.distress, false);
+  assert.equal(ev.occupant, undefined);
+});
 
 const MIN = 60_000;
 

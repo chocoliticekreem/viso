@@ -63,7 +63,7 @@ export function normaliseBayEvent(raw) {
   if (!Number.isInteger(bay) || bay < 1) return null;
   return {
     bay,
-    occupied: raw.occupied === undefined ? undefined : toBool(raw.occupied),
+    occupied: raw.occupied == null ? undefined : toBool(raw.occupied),
     staff_stop: toBool(raw.staff_stop),
     distress: toBool(raw.distress),
     occupant: typeof raw.occupant === 'string' && raw.occupant.trim() ? raw.occupant.trim() : undefined,
