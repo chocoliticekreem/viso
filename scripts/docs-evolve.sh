@@ -54,8 +54,15 @@ gen_repo_state() {
 }
 
 gen_git_log() {
+  # Exclude our own docs(evolve) auto-commits: including them would make this
+  # section change after every evolve commit → treadmill on the next push.
   if git rev-parse --verify HEAD >/dev/null 2>&1; then
-    git log --oneline -15 | sed 's/.*/- `&`/' || true
+    out=$(git log --oneline -15 --grep '^docs(evolve):' --invert-grep | sed 's/.*/- `&`/' || true)
+    if [ -n "$out" ]; then
+      printf '%s\n' "$out"
+    else
+      echo "- _(only docs(evolve) auto-commits recently)_"
+    fi
   else
     echo "- _(no commits yet)_"
   fi
