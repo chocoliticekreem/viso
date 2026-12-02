@@ -11,11 +11,20 @@ The file any agent or human reads **before starting** and updates **before stopp
 ## Next actions
 
 1. Pick the use case from §Ideas (decide by **18:45**, before building starts at 19:00).
-2. Claim free credits: https://now.viso.ai/r/VISIONNIGHTS (every teammate).
-3. Download + compress 2–3 candidate footage clips (Pexels → freeconvert) **before** 19:00 — venue Wi-Fi is a risk.
-4. Build on Viso Now (19:00–20:00). Paste every working prompt into `DESIGN.md`.
+2. Claim free credits: https://now.viso.ai/r/VISIONNIGHTS (**every teammate, own laptop** — free tier is only ~5 credits/day, we need the headroom).
+3. Download + compress 2–3 candidate footage clips **before** 19:00 — Pexels → freeconvert → **MP4 H.264, ≤200 MB, 5–30s** (platform limits). Venue Wi-Fi is a risk.
+4. Build on Viso Now (19:00–20:00). Prototype prompts on cheap **images** first, then burn video analyses. Paste every working prompt into `DESIGN.md`.
 5. Rehearse the 3-minute demo at 19:50. Showcase 20:00. Vote 20:15. 🏆
 6. After the event: fill `DESIGN.md` build section; move winner info from Ideas.
+
+## Platform facts that change tonight's plan (verified 2026-12-02)
+
+- **Credits are the bottleneck:** build ≈0.4, refine ≈0.1, analyze ≈0.2–1 per file (big videos 2–3+). Free tier 5/day. Budget analyses; iterate on images first.
+- **Demo the board, not dashboards** — Metrics dashboards stay demo-mode until 20+ items; the Kanban board (one `ITM-xxxx` item per file) is the visible output.
+- **No cross-item comparison / re-ID** — each file analyzed in isolation. Per-frame use cases only (sweater detector ✅, person tracking ❌).
+- **Clips, not live streams** — "live" = film on phone → upload → board fills up.
+- **Webhook connector = our escape hatch** — POST `item_processed` JSON to any HTTPS endpoint (auth incl. Bearer/OAuth2). Pipe to webhook.site or a tiny receiver for extra demo sizzle.
+- Full detail: `skills/viso-now/SKILL.md` · docs: https://docs.now.viso.ai/llms-full.txt
 
 ## Event brief (scraped 2026-12-02)
 
@@ -49,6 +58,7 @@ Selection rule: pick the idea with (a) footage already in hand, (b) one-sentence
 Append a dated line when you finish a work session (newest first). Humans and agents both write here.
 
 - **2026-12-02 ~18:50 UTC — repo born.** Scraped event + Linktree intel, initialized the agent-docs system (README, AGENTS, DESIGN, HANDOFF, CLAUDE, cursor, skills) and the self-evolving pre-push hook. Next: pick use case, claim credits, prep footage. — cursor-agent
+- **2026-12-02 ~18:55 UTC — platform research merged.** Subagent digested docs.now.viso.ai (via llms-full.txt): media limits, credit costs, board-not-dashboards demo reality, no-reID constraint, webhook/MQTT connectors. Folded into `skills/viso-now/SKILL.md` + HANDOFF "Platform facts". — cursor-agent
 
 ## Push log
 
@@ -61,13 +71,14 @@ Auto-prepended by the pre-push hook (newest first, capped at 50).
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:45 UTC · branch `main` · commit `c0353d6` · mode `manual`
-- Working tree: 0 uncommitted path(s) at evolve time
+- Last evolved: 2026-12-02 18:46 UTC · branch `main` · commit `ad71960` · mode `manual`
+- Working tree: 3 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
+- `ad71960 docs(evolve): refresh auto sections after hook tests`
 - `c0353d6 docs(evolve): auto-update before push`
 - `132daed feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook`
 <!-- EVOLVE:END git-log -->
