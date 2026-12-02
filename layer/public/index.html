@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corridor care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf9;
+  --ink: #1c1917;
+  --muted: #6b665f;
+  --rule: #e4e1dc;
+  --accent: #0f766e;
+  --accent-hover: #0b5f58;
+  --red: #dc2626;
+  --amber: #d97706;
+  --green: #16a34a;
+  --pill-ok-bg: #eeeeec;
+  --pill-ok-fg: #44403c;
+  --pill-soon-bg: #fdf0d9;
+  --pill-soon-fg: #8a4b06;
+  --pill-bad-bg: #fbe3e1;
+  --pill-bad-fg: #9b1c1c;
+  --pill-confirm-bg: #e2ecf1;
+  --pill-confirm-fg: #1f4a5e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 "IBM Plex Sans", system-ui, sans-serif;
+}
+.num, td.num, .time { font-family: "IBM Plex Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 32px 24px 48px; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.sub { margin: 4px 0 0; color: var(--muted); }
+h2 { margin: 0 0 12px; font-size: 16px; font-weight: 600; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; margin-top: 28px; }
+section + section { margin-top: 36px; }
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule); }
+td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: middle; white-space: nowrap; }
+td.num { font-size: 14px; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; vertical-align: 1px; }
+.dot.red { background: var(--red); } .dot.amber { background: var(--amber); } .dot.green { background: var(--green); }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 500; background: var(--pill-ok-bg); color: var(--pill-ok-fg); }
+.pill.due_soon { background: var(--pill-soon-bg); color: var(--pill-soon-fg); }
+.pill.overdue, .pill.escalated, .pill.distress { background: var(--pill-bad-bg); color: var(--pill-bad-fg); }
+.pill.confirm_occupant { background: var(--pill-confirm-bg); color: var(--pill-confirm-fg); }
+.muted { color: var(--muted); }
+button, input, select { font: inherit; color: inherit; }
+button {
+  border: 1px solid var(--rule); background: #fff; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  transition: background-color .12s, border-color .12s;
+}
+button:hover:not(:disabled) { background: #f3f2ef; border-color: #cfcbc4; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+button.small { padding: 2px 10px; font-size: 13px; }
+form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+input { border: 1px solid #cfcbc4; background: #fff; border-radius: 6px; padding: 6px 8px; width: 110px; }
+input.num { font-family: "IBM Plex Mono", monospace; }
+.msg { font-size: 13px; min-height: 20px; margin: 8px 0 0; color: var(--pill-bad-fg); }
+ul.log { list-style: none; margin: 0; padding: 0; }
+ul.log li { padding: 10px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+ul.log .time { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.empty { color: var(--muted); font-size: 14px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 960px) {
+  .layout { grid-template-columns: 1fr; gap: 32px; }
+  .wrap { padding: 20px 16px 40px; }
+  header { align-items: flex-start; flex-direction: column; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Corridor care</h1>
+      <p class="sub">Alerts when a patient is overdue for obs against their NEWS2, or may be in distress.</p>
+    </div>
+    <button id="reset" type="button">Reset demo</button>
+  </header>
+
+  <div class="layout">
+    <main>
+      <section>
+        <h2>Bays</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th>Bay</th><th>Patient</th><th>NEWS2</th><th>Since staff visit</th><th>Next obs due</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody id="bays"></tbody>
+          </table>
+        </div>
+        <p id="bays-empty" class="empty" hidden>No patients tagged yet.</p>
+      </section>
+
+      <section>
+        <h2>Tag patient to bay</h2>
+        <form id="tag">
+          <label>Patient code<input name="id" class="num" placeholder="P-1004" required pattern="[A-Za-z0-9\-]{1,20}"></label>
+          <label>Bay<input name="bay" class="num" type="number" min="1" step="1" required></label>
+          <label>NEWS2<input name="news2" class="num" type="number" min="0" max="20" step="1" required></label>
+          <label>Last obs, minutes ago<input name="ago" class="num" type="number" min="0" step="1" placeholder="optional"></label>
+          <button class="primary" type="submit" id="tag-btn">Tag patient</button>
+        </form>
+        <p class="msg" id="tag-msg" role="status"></p>
+      </section>
+    </main>
+
+    <aside>
+      <section>
+        <h2>Alerts</h2>
+        <ul class="log" id="alerts"></ul>
+      </section>
+      <section>
+        <h2>Camera events</h2>
+        <ul class="log" id="events"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+const LABELS = {
+  ok: 'On track', due_soon: 'Due soon', overdue: 'Overdue', escalated: 'Escalated',
+  distress: 'Possible distress', confirm_occupant: 'Confirm occupant',
+};
+
+function el(tag, props = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids) node.append(kid);
+  return node;
+}
+
+function duration(mins) {
+  const m = Math.abs(mins);
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+}
+
+function dueText(p) {
+  if (p.status === 'confirm_occupant') return 'Paused';
+  return p.minutes_until_due > 0 ? 'in ' + duration(p.minutes_until_due) : 'overdue by ' + duration(p.minutes_until_due);
+}
+
+function clockTime(ms) {
+  return new Date(ms).toLocaleTimeString('en-GB');
+}
+
+async function api(path, method = 'GET', body) {
+  const res = await fetch(path, {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function renderBays(patients) {
+  const body = document.getElementById('bays');
+  body.replaceChildren(...patients.map((p) => {
+    const action = p.status === 'confirm_occupant'
+      ? el('button', { class: 'small', type: 'button', onclick: async (e) => {
+          e.target.disabled = true;
+          try { await api('/api/patients/' + encodeURIComponent(p.id) + '/confirm', 'POST', {}); } finally { refresh(); }
+        } }, 'Confirm')
+      : '';
+    return el('tr', {},
+      el('td', { class: 'num' }, String(p.bay)),
+      el('td', { class: 'num' }, p.id),
+      el('td', { class: 'num' }, el('span', { class: 'dot ' + p.band }), String(p.news2)),
+      el('td', { class: 'num' }, duration(p.minutes_since_staff)),
+      el('td', { class: 'num' }, dueText(p)),
+      el('td', {}, el('span', { class: 'pill ' + p.status }, LABELS[p.status] || p.status)),
+      el('td', {}, action));
+  }));
+  document.getElementById('bays-empty').hidden = patients.length > 0;
+}
+
+function renderLog(id, items, build, emptyText) {
+  const list = document.getElementById(id);
+  if (!items.length) { list.replaceChildren(el('li', { class: 'empty' }, emptyText)); return; }
+  list.replaceChildren(...items.slice(0, 30).map(build));
+}
+
+function eventText(e) {
+  if (e.unparsed) return 'Unrecognised payload stored';
+  const parts = ['Bay ' + e.bay];
+  parts.push(e.occupied === false ? 'empty' : e.occupied ? 'occupied' : 'occupancy unknown');
+  if (e.staff_stop) parts.push('staff stop');
+  if (e.distress) parts.push('distress');
+  if (e.occupant) parts.push(e.occupant);
+  return parts.join(', ');
+}
+
+async function refresh() {
+  try {
+    const s = await api('/api/state');
+    renderBays(s.patients);
+    renderLog('alerts', s.alerts, (a) => el('li', {}, el('span', { class: 'time' }, clockTime(a.at)), a.text), 'No alerts yet.');
+    renderLog('events', s.events, (e) => el('li', {}, el('span', { class: 'time' }, clockTime(e.at) + (e.source === 'simulate' ? ' (simulated)' : '')), eventText(e)), 'No camera events yet.');
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+document.getElementById('tag').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const btn = document.getElementById('tag-btn');
+  const msg = document.getElementById('tag-msg');
+  const payload = { id: f.get('id').trim(), bay: Number(f.get('bay')), news2: Number(f.get('news2')) };
+  if (f.get('ago') !== '') payload.last_obs_minutes_ago = Number(f.get('ago'));
+  btn.disabled = true;
+  msg.textContent = '';
+  try {
+    await api('/api/patients', 'POST', payload);
+    e.target.reset();
+  } catch (err) {
+    msg.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+    refresh();
+  }
+});
+
+document.getElementById('reset').addEventListener('click', async (e) => {
+  e.target.disabled = true;
+  try { await api('/api/reset', 'POST', {}); } finally { e.target.disabled = false; refresh(); }
+});
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
