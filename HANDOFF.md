@@ -61,12 +61,13 @@ Auto-prepended by the pre-push hook (newest first, capped at 50).
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:45 UTC · branch `main` · commit `132daed` · mode `pre-push`
+- Last evolved: 2026-12-02 18:45 UTC · branch `main` · commit `c0353d6` · mode `manual`
 - Working tree: 0 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
+- `c0353d6 docs(evolve): auto-update before push`
 - `132daed feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook`
 <!-- EVOLVE:END git-log -->
