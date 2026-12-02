@@ -1,0 +1,9 @@
+#!/bin/sh
+# viso repo — docs self-evolution before every push (contract: AGENTS.md §6).
+# Bypass once with: SKIP_DOCS_EVOLVE=1 git push
+[ "${SKIP_DOCS_EVOLVE:-0}" = "1" ] && exit 0
+
+ROOT=$(git rev-parse --show-toplevel)
+EVOLVE_PUSH_REFS=$(cat)
+export EVOLVE_PUSH_REFS
+exec sh "$ROOT/scripts/docs-evolve.sh" --pre-push

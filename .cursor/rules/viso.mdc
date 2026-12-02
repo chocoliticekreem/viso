@@ -1,0 +1,13 @@
+---
+description: viso repo agent contract — AGENTS.md is the source of truth
+alwaysApply: true
+---
+
+This repo's source of truth is `AGENTS.md` in the root — read it fully before any task, then `HANDOFF.md` for live state.
+
+Follow the documentation contract in `AGENTS.md` §6:
+
+- Never edit inside `<!-- EVOLVE:BEGIN/END -->` marker blocks (machine-owned, regenerated on every push by `scripts/docs-evolve.sh`).
+- Update `HANDOFF.md` (status, next actions, session log) before finishing any session.
+- Record non-trivial decisions as dated entries in `DESIGN.md`.
+- Priorities are demo-first (see `AGENTS.md` §1): a working, legible demo beats elegant engineering.
