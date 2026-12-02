@@ -91,6 +91,64 @@ When a threshold is crossed, the alert goes to the nurse in charge on Teams or S
 - **The free tier gives 5 credits a day, about 1–3 video analyses.** Test with stills first, keep clips short (10–30 s) and use time-lapse for the long scenarios. Don't burn credits on retries.
 - **The venue Wi-Fi is unreliable.** Pre-load the watched folder and keep a recorded fallback of the dashboard and alert.
 
+## What the original CIC actually did (code audit, 2 Dec)
+
+We read the whole HealthHack repo (~5.3k lines) before deciding what to keep.
+
+| Piece | What the code really does | Verdict |
+|---|---|---|
+| Re-ID (`app_system4.py`) | YOLOv8 tracking plus ResNet18 embeddings of the body split into top and bottom halves, weighted 30% torso and 70% legs. Unmatched people get a new ID. | **Drop.** It is appearance-based, so it breaks when clothing changes (see below) |
+| Patient link | EPR record = `(global_id - 1) % len(epr_database)`. That's round-robin: whoever appears first is "patient 1". The nurse-tagging flow (`state_manager.tag_patient`) was written but never wired into the running app. | **Drop.** The demo linked people to records by arrival order, not by identity |
+| NEWS2 → check-up interval (`get_checkup_info`) | 7+ → 30 min, 5–6 → 60, 1–4 → 240, 0 → 720 | **Keep.** These thresholds carry straight over |
+| "Minutes until next check" | `freq - (id * 17 % freq)`. A placeholder that never looked at real staff visits | **Rebuild.** Viso supplies the real signal: did staff stop at the bay |
+| Staff vs patient (`classifier.py`) | HSV colour mask: a green or blue torso counts as staff | **Replace** with Viso's context reasoning (uniform plus behaviour) |
+| Interaction rule (`config.py`) | Within 100 px for at least 3 s counts as a visit. Configured, never implemented | **Keep the idea.** It is the "staff stop at the bay" rule we gave Viso |
+| Mock EPR (`patients.json`) | Six patients named after the team | Make a fresh fictional set |
+
+The lesson: CIC's hard engineering was spent on *who is this person*, and that part was faked. The part that matters clinically, *did anyone check on them*, was never built. The rebuild flips that around.
+
+## Identity: tag the bay, not the person
+
+We never identify people on camera. **The bay is the key.** EDs already assign corridor patients to a space ("C3") on the ED tracking board or EPR. Viso reports per-bay events. A small backend joins bay → patient → NEWS2 → required observation interval.
+
+**NEWS2-driven thresholds (from CIC and RCP NEWS2):**
+
+| NEWS2 | Min. observation frequency | Alert if no staff stop at the bay for |
+|---|---|---|
+| 7+ | Continuous monitoring | 10–15 min |
+| 5–6, or 3 in one parameter | Hourly | 30 min |
+| 1–4 | 4–6-hourly | 60 min (corridor floor) |
+| 0 | 12-hourly | 60 min (corridor floor) |
+
+The camera **does not compute NEWS2**. It can't measure breathing rate, oxygen saturation or blood pressure. It adds a *visual deterioration flag* (slumped, fallen, unresponsive) that means "do an early set of obs now".
+
+**Demo tonight:** red, amber and green cards on each bay, visible in frame, stand in for the EPR lookup, so Viso alone can apply NEWS2 tiers. **Production:** look up the ED tracking system (Symphony, FirstNet, Nervecentre) by bay.
+
+## Edge cases: outfit changes, look-alikes, visitors
+
+| Scenario | Old CIC (appearance re-ID) | Rebuild (bay-anchored) |
+|---|---|---|
+| Patient changes into a gown, takes off a coat, gets a blanket | Signature changes, so a new ID is created and linked to the **wrong** EPR record | Nothing to re-identify. Whoever is in Bay 3 is Bay 3's patient |
+| Several patients in identical gowns | Signatures collide and IDs swap | No effect |
+| Patient moved to another bay or a cubicle | Track lost | Nurse updates the tracking board, which already happens. The join follows the board |
+| Bay empty (toilet, X-ray) | "Patient lost" | Unoccupied bay, so no visit is required. Long absences can route to Viso's elopement-style rule |
+| Staff out of uniform (consultant in a suit, porter, agency staff) | Classified as a patient (no green or blue) | Viso judges by behaviour as well as colour: standing at the bedside, holding an obs machine, touching the trolley. If unclear → Needs Review |
+| Visitor or relative standing at the bay | Not handled | Doesn't count as a staff visit unless in uniform or doing care. If unclear → Needs Review |
+| Blanket over the head, patient hidden by staff | Detection fails | "Cannot assess" → Needs Review, never silently OK |
+| Camera view blocked | Silent failure | The clip lands in Needs Review, and a run of these raises a camera-health flag |
+
+## Privacy and governance
+
+Hospital video is special-category data: being seen on a trolley in A&E reveals health information. The design has to start from that.
+
+- **Data minimisation by design.** No facial recognition, no re-ID, no identity in the vision layer. Output is per-bay events (occupied, visited, distress), not a record of people. Viso already blurs faces and doesn't do facial recognition.
+- **Discrete clips, not continuous streaming.** Viso analyses scheduled snapshots or clips. Keep media retention short and keep board images behind role-based access.
+- **Lawful basis (UK GDPR).** Art 6(1)(e) public task, plus Art 9(2)(h) provision of health care. A **DPIA is mandatory** (systematic monitoring, new technology). Follow ICO video-surveillance guidance and the Surveillance Camera Code. Signage in the ED.
+- **Where processing happens.** Viso Now cloud is fine for a hackathon on staged footage. For a trust, the route is **Viso Enterprise edge/on-prem**, so video never leaves the hospital network. Supplier also needs DSPT, DCB0129 (us) and DCB0160 (the trust's clinical safety case).
+- **Staff-monitoring concern (the real political risk).** "Minutes since a staff visit" can read as surveillance of nurses. Mitigations: no staff identity is ever recorded, metrics are bay-level and ward-level only, and the output is framed as **evidence for safe staffing** (corridor demand vs nurses available). Nurses can use it to argue for more staff rather than being blamed. Involve unions and nursing leads in any pilot.
+- **Not a diagnostic device.** Pitch it as observation-compliance and escalation, which keeps the first pilot clear of medical-device regulation.
+- **Housekeeping.** The old public repo's mock EPR uses teammates' real names. The rebuild uses fictional patients only.
+
 ## Open questions
 
 - Can Viso tell staff from patients by uniform or colour? If not, fall back to presence zones: anyone entering the bay zone counts as a check.
