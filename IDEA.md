@@ -124,6 +124,19 @@ The camera **does not compute NEWS2**. It can't measure breathing rate, oxygen s
 
 **Demo tonight:** red, amber and green cards on each bay, visible in frame, stand in for the EPR lookup, so Viso alone can apply NEWS2 tiers. **Production:** look up the ED tracking system (Symphony, FirstNet, Nervecentre) by bay.
 
+## Architecture: Viso is the eyes, CIC is the clinical memory
+
+A clip-only rule ("no staff stop in this 15-minute clip → alert") spams. It fires for every fresh arrival and every green patient who only needs obs every 4–12 h. Viso can't fix that on its own, because it analyses each clip independently with no memory. So CIC is a **layer on top of Viso**, and that layer is the product we sell.
+
+```
+camera → Viso agent (per clip, per bay facts) → webhook → CIC layer (per-patient state) → Slack / dashboard
+```
+
+- **Viso agent** records per bay: occupied, staff stop, distress, NEWS2 card colour, and a 3–6 word occupant description (clothing and position only). It routes only *distress* to "Check now", because that needs no history.
+- **CIC layer** holds the tag (patient → bay, set by the nurse at intake), NEWS2 and arrival time. Each patient's clock starts at arrival or last obs. It alerts once when *time since a staff stop > NEWS2 interval* (7+ → 30 min, 5–6 → 60, 1–4 → 240, 0 → 720), escalates once at 2×, and resets on a staff stop.
+- **Continuity without biometrics:** if a bay empties or the occupant description changes sharply, the patient is marked "confirm occupant" for the nurse. The system never guesses.
+- **Demo:** the layer runs on the laptop behind a `cloudflared` tunnel, and the Viso webhook posts to it. `DEMO_SPEED` compresses the 30-minute interval to seconds on stage. `/api/simulate` replays bay events without spending Viso credits.
+
 ## Edge cases: outfit changes, look-alikes, visitors
 
 | Scenario | Old CIC (appearance re-ID) | Rebuild (bay-anchored) |
