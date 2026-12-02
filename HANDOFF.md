@@ -65,20 +65,24 @@ Append a dated line when you finish a work session (newest first). Humans and ag
 Auto-prepended by the pre-push hook (newest first, capped at 50).
 
 <!-- EVOLVE:BEGIN push-log -->
+- 2026-12-02 18:47 UTC · push `main` (bf4b639..a20a3ec) · 4 commit(s): a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md; dabe90b docs(evolve): refresh auto sections after hook tests; 3bf2417 docs(evolve): auto-update before push; 3f6adda feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook
 - 2026-12-02 18:45 UTC · push `main` (new branch) · 1 commit(s): 132daed feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook
 <!-- EVOLVE:END push-log -->
 
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:46 UTC · branch `main` · commit `ad71960` · mode `manual`
-- Working tree: 3 uncommitted path(s) at evolve time
+- Last evolved: 2026-12-02 18:47 UTC · branch `main` · commit `a20a3ec` · mode `pre-push`
+- Working tree: 1 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
-- `ad71960 docs(evolve): refresh auto sections after hook tests`
-- `c0353d6 docs(evolve): auto-update before push`
-- `132daed feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook`
+- `a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md`
+- `dabe90b docs(evolve): refresh auto sections after hook tests`
+- `3bf2417 docs(evolve): auto-update before push`
+- `3f6adda feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook`
+- `bf4b639 Add Viso moats section to idea doc`
+- `fe2513d Add CIC rebuild-on-Viso idea doc`
 <!-- EVOLVE:END git-log -->
