@@ -62,7 +62,11 @@ When a threshold is crossed, the alert goes to the nurse in charge on Teams or S
 
 > Bay 3: no staff presence for 30 min. Patient waiting 4h 10m.
 
-**Anonymous by design.** We count people and measure time per bay. Nobody is identified, faces are not stored, and nothing touches patient records. This removes the first objection any trust will raise.
+**Second alert: a patient in distress.** Viso reads context rather than matching fixed labels. At the event they described an unmanned gym chain using it to tell a collapse from someone messing about. The same capability catches a corridor patient who is slumped, has fallen from a trolley or is visibly distressed, and that is the alert that saves a life.
+
+**How Viso Now actually runs it.** Viso analyses each image or clip on its own, with no tracking across uploads. So the camera connector produces a **time-lapse**: one frame every 10 s, compiled every 15 min. Each item answers one question: "in this 15-minute window, which bays had a patient and no staff visit?" The board uses three columns, **Alert / Needs review / OK**, so a human confirms anything the AI isn't sure about. That matches the pattern Viso demoed with their checkout-queue agent.
+
+**Anonymous by design.** We count people and measure time per bay. Nobody is identified, faces are not stored, and nothing touches patient records. Viso itself does no facial recognition and blurs faces for clients for GDPR reasons, so the privacy story is the platform's stance, not just ours. This removes the first objection any trust will raise.
 
 ## The business case
 
@@ -70,15 +74,22 @@ When a threshold is crossed, the alert goes to the nurse in charge on Teams or S
 - **Value:** fewer missed deteriorations, regulator evidence of observation frequency, and live corridor data for escalation calls.
 - **Cost:** it runs on the CCTV they already own. No new hardware and no AI team.
 - **Expansion:** the same engine covers waiting-room crowding, ambulance handover bays and ward corridors. Each new use case is a prompt, not a project.
-- **Distribution:** Viso affiliate program, 30% of first-year revenue.
+- **Distribution: Viso's "Build and Pitch" affiliate path.** We build one ready-made corridor-care app and sell it to every hospital. We keep the full app fee and also earn 30% of the customer's Viso subscription and credits for 12 months (90-day cookie tracking). For large deals, Viso will help close and we still keep the 30%.
+- **Illustrative maths** (using Viso's own example per-site price of $50 a month): 1 private hospital group with 20 sites gives $12k a year in subscription and $3.6k a year to us, plus the app fee. One NHS trust at 5 EDs on a business plan adds similar recurring revenue per trust. These numbers are a sketch, not a quote.
 
 ## Demo plan
 
-1. Corridor footage goes into Viso.
+1. Corridor footage goes into Viso through a OneDrive or Google Drive watched folder (Viso polls it every 15 s to 5 min), so nothing is uploaded by hand on stage.
 2. A prompt defines the bays and the staff-presence and wait-time metrics.
 3. A live dashboard shows patients in corridor, wait per bay and time since staff visit.
 4. A bay crosses its threshold and an alert fires to Slack or Teams.
 5. Close on: "This took 48 hours of custom computer vision last time. On Viso it took 20 minutes."
+
+## Footage and credit constraints
+
+- **Viso's own demo used AI-generated footage** because they can't show real client video. We do the same: generate short corridor-care clips (trolleys in bays, staff walking past, one bay ignored, one patient slumping) and add a few Pexels stock clips for the expansion use cases.
+- **The free tier gives 5 credits a day, about 1–3 video analyses.** Test with stills first, keep clips short (10–30 s) and use time-lapse for the long scenarios. Don't burn credits on retries.
+- **The venue Wi-Fi is unreliable.** Pre-load the watched folder and keep a recorded fallback of the dashboard and alert.
 
 ## Open questions
 
