@@ -74,13 +74,14 @@ Auto-prepended by the pre-push hook (newest first, capped at 50).
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:47 UTC · branch `main` · commit `23a3dd2` · mode `pre-push`
+- Last evolved: 2026-12-02 18:47 UTC · branch `main` · commit `2b430ca` · mode `pre-push`
 - Working tree: 1 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
+- `2b430ca docs(evolve): auto-update before push`
 - `23a3dd2 docs: CIC chosen as build direction (IDEA.md); fix evolve-commit treadmill in docs-evolve.sh`
 - `308f887 docs(evolve): auto-update before push`
 - `a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md`
