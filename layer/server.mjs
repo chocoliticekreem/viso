@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -161,10 +162,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const port = Number(process.env.PORT) || 8787;
   const speed = Number(process.env.DEMO_SPEED) || 1;
   const slackUrl = process.env.SLACK_WEBHOOK_URL || null;
+  const sound = process.env.ALERT_SOUND || null;
+  const slack = slackSender(slackUrl);
+  const send = sound
+    ? (text) => {
+        spawn('afplay', [sound], { stdio: 'ignore' }).on('error', () => {});
+        return slack ? slack(text) : undefined;
+      }
+    : slack;
   const { server } = createApp({
     statePath: path.join(here, 'data', 'state.json'),
     speed,
     slackUrl,
+    send,
     token: process.env.WEBHOOK_TOKEN || null,
   });
   server.listen(port, () => {

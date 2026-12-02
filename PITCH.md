@@ -32,19 +32,19 @@ Two parts. Viso is the eyes. CIC is the clinical memory.
 
 [Viso board. Drop the corridor clip into New.] This is a staged corridor. The chairs are bays. Viso watches the clip and writes down facts for each bay: occupied, did a nurse stop, any distress, what the patient is wearing. No faces, no names. It sends those facts to CIC.
 
-[Switch to the CIC dashboard.] CIC knows who is in each bay, because the nurse tagged them at intake. Bay 2 is P-1002, NEWS2 7. NEWS2 7 means obs every 30 minutes. Each patient has their own clock, so a fresh arrival never triggers an alert, and a stable patient stays quiet for hours. That is why this does not spam.
+[Switch to the CIC dashboard.] Nobody types anything. When the camera sees someone settle into a bay, CIC opens a patient for that bay and starts their clock. The NEWS2 card in the frame gives their band; in a hospital it comes from the patient record for that bay. Bay 2 is P-2002, NEWS2 7. NEWS2 7 means obs every 30 minutes. Each patient has their own clock, so a fresh arrival never triggers an alert, and a stable patient stays quiet for hours. That is why this does not spam.
 
 [Run `layer/demo.sh`. The clock runs 60x.] The nurse stops at Bay 1 and Bay 3 and walks past Bay 2. Thirty minutes pass. Bay 2 turns **Overdue**.
 
 [Switch to Slack.] One message, where the team already is:
 
-**"Bay 2 - P-1002 - NEWS2 7 - no staff visit for 30 min - 30-min obs overdue."**
+**"Bay 2 - P-2002 - NEWS2 7 - no staff visit for 30 min - 30-min obs overdue."**
 
 One alert, not one every clip. If nobody comes, it escalates once at an hour.
 
-[Next.] Bay 3 slumps. Distress needs no history, so it goes straight out: **"Bay 3 - P-1003 - possible distress - check now."**
+[Next.] Bay 3 slumps. Distress needs no history, so it goes straight out: **"Bay 3 - P-2003 - possible distress - check now."**
 
-If the patient changes clothes or the bay empties, CIC does not guess. It asks the nurse to confirm. If Viso cannot tell, the clip lands in **Unsure** and a human looks.
+If someone different sits down, CIC opens a new patient. One empty clip, like a toilet trip, keeps the clock running, so a misread never resets an overdue patient. If Viso cannot tell, the clip lands in **Unsure** and a human looks.
 
 ## 2:10-2:30 Privacy
 

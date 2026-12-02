@@ -26,6 +26,11 @@ function setup() {
   let t = 1_000_000_000_000;
   const clock = () => t;
   const engine = createEngine({ clock });
+  engine.ingest([
+    { bay: 1, occupied: true, card: 'green', occupant: 'brown jacket, seated' },
+    { bay: 2, occupied: true, card: 'red', occupant: 'dark jumper, seated' },
+    { bay: 3, occupied: true, card: 'amber', occupant: 'green hoodie, seated' },
+  ]);
   const advance = (minutes) => {
     t += minutes * MIN;
     engine.tick();
@@ -50,7 +55,7 @@ test('red patient: one alert at 30 min, quiet until 60, then one escalation', ()
   advance(6);
   assert.equal(bay(2).status, 'overdue');
   assert.equal(alertsFor(2).length, 1);
-  assert.match(alertsFor(2)[0].text, /^Bay 2 - P-1002 - NEWS2 7 - no staff visit for 31 min - 30-min obs overdue$/);
+  assert.match(alertsFor(2)[0].text, /^Bay 2 - P-2002 - NEWS2 7 - no staff visit for 31 min - 30-min obs overdue$/);
   advance(1);
   advance(20);
   assert.equal(alertsFor(2).length, 1);
@@ -86,7 +91,7 @@ test('distress alerts immediately, once, and clears on staff stop', () => {
   const { engine, bay, alertsFor } = setup();
   engine.ingest([{ bay: 3, occupied: true, distress: true }]);
   assert.equal(alertsFor(3).length, 1);
-  assert.equal(alertsFor(3)[0].text, 'Bay 3 - P-1003 - possible distress - check now');
+  assert.equal(alertsFor(3)[0].text, 'Bay 3 - P-2003 - possible distress - check now');
   assert.equal(bay(3).status, 'distress');
   engine.ingest([{ bay: 3, occupied: true, distress: true }]);
   assert.equal(alertsFor(3).length, 1);
@@ -94,30 +99,37 @@ test('distress alerts immediately, once, and clears on staff stop', () => {
   assert.equal(bay(3).status, 'ok');
 });
 
-test('bay reported empty while tagged asks for confirmation, one message', () => {
-  const { engine, advance, bay, alertsFor } = setup();
-  engine.ingest([{ bay: 2, occupied: false }]);
-  engine.ingest([{ bay: 2, occupied: false }]);
-  assert.equal(bay(2).status, 'confirm_occupant');
-  assert.equal(alertsFor(2).length, 1);
-  assert.equal(alertsFor(2)[0].text, 'Bay 2 - occupant changed or left - confirm patient');
-  advance(90);
-  assert.equal(alertsFor(2).length, 1);
-  engine.confirmPatient('P-1002');
-  assert.notEqual(bay(2).status, 'confirm_occupant');
+test('camera admits patients with NEWS2 from the card, amber when no card', () => {
+  const { engine, bay } = setup();
+  assert.deepEqual([bay(1).news2, bay(2).news2, bay(3).news2], [2, 7, 5]);
+  engine.ingest([{ bay: 4, occupied: true, occupant: 'red coat, seated' }]);
+  assert.equal(bay(4).news2, 5);
+  assert.equal(bay(4).status, 'ok');
 });
 
-test('occupant description change asks for confirmation, small variation does not', () => {
-  const { engine, bay, alertsFor } = setup();
-  engine.ingest([{ bay: 1, occupied: true, occupant: 'grey hoodie, blue jeans' }]);
-  engine.ingest([{ bay: 1, occupied: true, occupant: 'grey hoodie and blue jeans, blanket' }]);
-  assert.equal(bay(1).status, 'ok');
-  engine.ingest([{ bay: 1, occupied: true, occupant: 'green hospital gown' }]);
-  assert.equal(bay(1).status, 'confirm_occupant');
-  assert.equal(alertsFor(1).length, 1);
-  engine.confirmPatient('P-1001');
-  engine.ingest([{ bay: 1, occupied: true, occupant: 'green hospital gown, blanket' }]);
-  assert.equal(bay(1).status, 'ok');
+test('one empty clip keeps the clock running, two discharge the patient silently', () => {
+  const { engine, advance, bay, alertsFor } = setup();
+  advance(20);
+  engine.ingest([{ bay: 2, occupied: false }]);
+  assert.equal(bay(2).minutes_since_staff, 20);
+  engine.ingest([{ bay: 2, occupied: true, occupant: 'dark jumper, seated' }]);
+  assert.equal(bay(2).id, 'P-2002');
+  engine.ingest([{ bay: 2, occupied: false }]);
+  engine.ingest([{ bay: 2, occupied: false }]);
+  assert.equal(bay(2), undefined);
+  assert.equal(alertsFor(2).length, 0);
+});
+
+test('a different occupant becomes a new patient, a small variation does not', () => {
+  const { engine, advance, bay, alertsFor } = setup();
+  advance(20);
+  engine.ingest([{ bay: 1, occupied: true, occupant: 'brown jacket and blanket, seated' }]);
+  assert.equal(bay(1).id, 'P-2001');
+  engine.ingest([{ bay: 1, occupied: true, card: 'red', occupant: 'blue hospital gown, lying' }]);
+  assert.equal(bay(1).id, 'P-2004');
+  assert.equal(bay(1).news2, 7);
+  assert.equal(bay(1).minutes_since_staff, 0);
+  assert.equal(alertsFor(1).length, 0);
 });
 
 test('similarity is word-overlap Jaccard', () => {
@@ -125,15 +137,16 @@ test('similarity is word-overlap Jaccard', () => {
   assert.ok(similarity('red coat', 'blue gown') < 0.3);
 });
 
-test('events for untagged bays are ignored without error', () => {
+test('events with no sign of a patient do not admit anyone', () => {
   const { engine, bay } = setup();
-  engine.ingest([{ bay: 9, occupied: true, staff_stop: true }, null, { nope: 1 }]);
+  engine.ingest([{ bay: 9, staff_stop: true }, null, { nope: 1 }]);
+  assert.equal(bay(9), undefined);
   assert.equal(bay(2).status, 'ok');
 });
 
 test('tag with last_obs_minutes_ago starts partway through the interval', () => {
   const { engine, advance, bay, alertsFor } = setup();
-  engine.tagPatient({ id: 'P-2001', bay: 4, news2: 5, last_obs_minutes_ago: 50 });
+  engine.tagPatient({ id: 'P-9001', bay: 4, news2: 5, last_obs_minutes_ago: 50 });
   assert.equal(bay(4).status, 'due_soon');
   advance(11);
   assert.equal(alertsFor(4).length, 1);

@@ -40,7 +40,7 @@ Viso is the eyes, CIC is the clinical memory. See `IDEA.md` for the why, `PITCH.
 1. Start the layer (keep the terminal open):
 
    ```
-   SLACK_WEBHOOK_URL=<corridor-care incoming webhook> DEMO_SPEED=60 PORT=8787 node layer/server.mjs
+   SLACK_WEBHOOK_URL=<corridor-care incoming webhook> DEMO_SPEED=60 PORT=8787 ALERT_SOUND=/System/Library/Sounds/Glass.aiff node layer/server.mjs
    ```
 
    The webhook URL lives in the Slack app "Corridor Care" (api.slack.com/apps → Incoming Webhooks). It is never committed.

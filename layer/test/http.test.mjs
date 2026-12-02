@@ -32,7 +32,7 @@ test('unknown webhook shapes return 200 and do not crash', async () => {
     assert.equal(res.status, 200);
   }
   const state = await (await fetch(base + '/api/state')).json();
-  assert.equal(state.patients.length, 3);
+  assert.equal(state.patients.length, 0);
 });
 
 test('default Viso payload with nested bays array is parsed', async () => {

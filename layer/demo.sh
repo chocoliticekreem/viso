@@ -7,7 +7,7 @@ sim() {
   curl -s -X POST "$BASE/api/simulate" -H 'content-type: application/json' -d "$1" >/dev/null
 }
 
-echo "Reset: Bay 1 green, Bay 2 red (NEWS2 7), Bay 3 amber"
+echo "Reset: empty corridor - the camera admits patients"
 curl -s -X POST "$BASE/api/reset" >/dev/null
 
 echo "Clip 1: nurse stops at Bay 1 and Bay 3, walks past Bay 2"

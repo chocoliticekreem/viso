@@ -67,8 +67,14 @@ export function normaliseBayEvent(raw) {
     staff_stop: toBool(raw.staff_stop),
     distress: toBool(raw.distress),
     occupant: typeof raw.occupant === 'string' && raw.occupant.trim() ? raw.occupant.trim() : undefined,
+    card: typeof raw.card === 'string' ? raw.card.trim().toLowerCase() : undefined,
   };
 }
+
+// In-frame NEWS2 card stands in for the EPR lookup; production reads NEWS2 by bay.
+const CARD_NEWS2 = { red: 7, amber: 5, green: 2 };
+const DEFAULT_NEWS2 = 5;
+const EMPTY_CLIPS_TO_DISCHARGE = 2;
 
 function parseMaybeJson(v) {
   if (typeof v !== 'string') return v;
@@ -93,14 +99,8 @@ export function findBays(node, depth = 0) {
 }
 
 function emptyState() {
-  return { now: null, patients: {}, bayOccupants: {}, alerts: [], events: [] };
+  return { now: null, patients: {}, bayOccupants: {}, alerts: [], events: [], seq: 0 };
 }
-
-const SEED = [
-  { id: 'P-1001', bay: 1, news2: 2 },
-  { id: 'P-1002', bay: 2, news2: 7 },
-  { id: 'P-1003', bay: 3, news2: 5 },
-];
 
 export function createEngine({ clock = Date.now, send = null, persist = null, initial = null } = {}) {
   let state = initial ? { ...emptyState(), ...initial } : null;
@@ -178,17 +178,64 @@ export function createEngine({ clock = Date.now, send = null, persist = null, in
     if (changed) save();
   }
 
-  function flagConfirm(p, reason) {
-    if (p.confirm) return;
-    p.confirm = reason;
-    alert(p, 'confirm_occupant', `Bay ${p.bay} - occupant changed or left - confirm patient`);
+  function patientAtBay(bay) {
+    return Object.values(state.patients).find((x) => x.bay === bay);
+  }
+
+  function admit(ev, now) {
+    state.seq = (state.seq ?? 0) + 1;
+    const id = `P-${2000 + state.seq}`;
+    const p = {
+      id,
+      bay: ev.bay,
+      news2: CARD_NEWS2[ev.card] ?? DEFAULT_NEWS2,
+      arrived_at: now,
+      last_staff_at: now,
+      auto: true,
+      empty_clips: 0,
+      confirm: null,
+      distress: false,
+      distress_alerted: false,
+      overdue_alerted: false,
+      escalated_alerted: false,
+    };
+    state.patients[id] = p;
+    state.bayOccupants[ev.bay] = { baseline: ev.occupant ?? null, pending: null };
+    return p;
+  }
+
+  function discharge(p) {
+    delete state.patients[p.id];
+    resetBayMemory(p.bay);
   }
 
   function applyBayEvent(ev) {
     const now = clock();
-    const p = Object.values(state.patients).find((x) => x.bay === ev.bay);
-    if (!p) return;
-    const occ = (state.bayOccupants[ev.bay] ??= { baseline: null, pending: null });
+    let p = patientAtBay(ev.bay);
+
+    if (ev.occupied === false) {
+      // One empty clip is often a toilet trip or a misread; keep the clock running.
+      if (p && ++p.empty_clips >= EMPTY_CLIPS_TO_DISCHARGE) discharge(p);
+      return;
+    }
+
+    const occ = state.bayOccupants[ev.bay];
+    if (p && ev.occupant && occ?.baseline && similarity(occ.baseline, ev.occupant) < 0.3) {
+      discharge(p);
+      p = null;
+    }
+
+    const looksOccupied = ev.occupied === true || ev.occupant || ev.distress || ev.card in CARD_NEWS2;
+    if (!p) {
+      if (!looksOccupied) return;
+      p = admit(ev, now);
+    }
+
+    p.empty_clips = 0;
+    if (ev.occupant && !state.bayOccupants[ev.bay]?.baseline) {
+      state.bayOccupants[ev.bay] = { baseline: ev.occupant, pending: null };
+    }
+    if (ev.card in CARD_NEWS2) p.news2 = CARD_NEWS2[ev.card];
     if (ev.staff_stop) {
       p.last_staff_at = now;
       p.overdue_alerted = false;
@@ -200,15 +247,6 @@ export function createEngine({ clock = Date.now, send = null, persist = null, in
       p.distress = true;
       p.distress_alerted = true;
       alert(p, 'distress', `Bay ${p.bay} - ${p.id} - possible distress - check now`);
-    }
-    if (ev.occupied === false) flagConfirm(p, 'empty');
-    if (ev.occupied !== false && ev.occupant) {
-      if (occ.baseline === null) {
-        occ.baseline = ev.occupant;
-      } else if (similarity(occ.baseline, ev.occupant) < 0.3) {
-        occ.pending = ev.occupant;
-        flagConfirm(p, 'changed');
-      }
     }
   }
 
@@ -334,7 +372,7 @@ export function createEngine({ clock = Date.now, send = null, persist = null, in
 
   function reset() {
     state = emptyState();
-    for (const s of SEED) tagPatient(s);
+    save();
     return snapshot();
   }
 

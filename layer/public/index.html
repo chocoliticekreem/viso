@@ -103,10 +103,10 @@ ul.log .time { display: block; font-size: 12px; color: var(--muted); margin-bott
             <tbody id="bays"></tbody>
           </table>
         </div>
-        <p id="bays-empty" class="empty" hidden>No patients tagged yet.</p>
+        <p id="bays-empty" class="empty" hidden>No patients yet. Bays fill in as the camera sees them.</p>
       </section>
 
-      <section>
+      <section hidden>
         <h2>Tag patient to bay</h2>
         <form id="tag">
           <label>Patient code<input name="id" class="num" placeholder="P-1004" required pattern="[A-Za-z0-9\-]{1,20}"></label>
