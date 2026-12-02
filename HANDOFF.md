@@ -66,6 +66,7 @@ Append a dated line when you finish a work session (newest first). Humans and ag
 Auto-prepended by the pre-push hook (newest first, capped at 50).
 
 <!-- EVOLVE:BEGIN push-log -->
+- 2026-12-02 18:48 UTC · push `main` (2b430ca..b1bd691) · 2 commit(s): b1bd691 fix: exclude docs(evolve) commits from git-log section (kills treadmill); ffc4844 docs(evolve): auto-update before push
 - 2026-12-02 18:47 UTC · push `main` (308f887..23a3dd2) · 1 commit(s): 23a3dd2 docs: CIC chosen as build direction (IDEA.md); fix evolve-commit treadmill in docs-evolve.sh
 - 2026-12-02 18:47 UTC · push `main` (bf4b639..a20a3ec) · 4 commit(s): a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md; dabe90b docs(evolve): refresh auto sections after hook tests; 3bf2417 docs(evolve): auto-update before push; 3f6adda feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook
 - 2026-12-02 18:45 UTC · push `main` (new branch) · 1 commit(s): 132daed feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook
@@ -74,13 +75,14 @@ Auto-prepended by the pre-push hook (newest first, capped at 50).
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:48 UTC · branch `main` · commit `ffc4844` · mode `manual`
-- Working tree: 2 uncommitted path(s) at evolve time
+- Last evolved: 2026-12-02 18:48 UTC · branch `main` · commit `b1bd691` · mode `pre-push`
+- Working tree: 1 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
+- `b1bd691 fix: exclude docs(evolve) commits from git-log section (kills treadmill)`
 - `23a3dd2 docs: CIC chosen as build direction (IDEA.md); fix evolve-commit treadmill in docs-evolve.sh`
 - `a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md`
 - `3f6adda feat: agent-agnostic docs system (AGENTS/DESIGN/HANDOFF/README/CLAUDE/cursor) + self-evolving pre-push hook`
