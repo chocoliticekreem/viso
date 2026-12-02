@@ -26,6 +26,26 @@ Viso turns a camera into metrics and alerts from a plain-language prompt. The ha
 
 **We are building it fresh.** No code is carried over from the HealthHack repo. We keep the insight and drop the stack.
 
+## Why Viso is the perfect platform for this
+
+Hospitals are the hardest buyer for computer vision. Viso's moats are what clear each of their objections.
+
+| Viso moat | Hospital objection it clears |
+|---|---|
+| **Edge / on-device processing.** Inference runs locally, and video doesn't have to be sent to the cloud, stored or transmitted. | "Patient video can't leave the building." Information governance (IG) and the data protection officer (DPO) sign off far faster when no video leaves the site. |
+| **On-prem, edge or cloud deployment.** | Trust IT can run it inside the hospital network. No cloud-hosting fight. |
+| **Compliance: SOC 2, ISO 27001, GDPR, CCPA.** | Hospital procurement requires these certifications. A hackathon team can't show them. Viso already has them. |
+| **Prompt-built apps. No training, no labelling.** Median time to first app is under 3 minutes. | "We tried a computer-vision pilot and it cost £300k." Each new ward or use case is a prompt, not a new project. |
+| **Works on existing CCTV.** | No capital spend and no hardware approval cycle. |
+| **Native alert outputs (Slack, Teams, email, API).** | NHS staff already use Teams. Alerts land where nurses already are, with no new app to roll out. |
+| **One engine for every use case.** | Corridor care is the wedge. Waiting rooms, ambulance handover and ward corridors follow at near-zero cost. That's the land-and-expand story. |
+| **Enterprise scale and track record.** Swiss company, founded 2018. Customers include IKEA, DHL, DPD, Orange and PwC. Intel partner. | "Will this vendor exist in 3 years?" Yes. Our app sits on enterprise infrastructure, not on a startup's own model stack. |
+| **Momentum.** 1,000+ users and 3,500+ apps since Viso Now launched. | The builder ecosystem is real. Affiliate distribution (30% of first-year revenue) gives us a business, not just a demo. |
+
+**Why it's perfect:** healthcare stalled computer vision on three things: privacy, cost per use case and procurement risk. Edge processing handles privacy. Prompt-built apps handle cost. Viso's certifications and enterprise backing handle procurement. Viso already provides the infrastructure, so our job is the clinical insight and the workflow.
+
+Sources: [Viso Suite features](https://viso.ai/features), [Viso security](https://viso.ai/security), [Viso company](https://viso.ai/company), [Intel partner brief](https://intel.com/content/www/us/en/internet-of-things/ai-in-production/partners/documents/viso-ai-viso-suite-solution.html), [Viso Now adoption (PR Newswire)](https://www.prnewswire.co.uk/news-releases/rapid-market-adoption-of-viso-now-signals-a-fundamental-shift-in-how-computer-vision-applications-are-built-302860976.html), [Viso healthcare](https://viso.ai/solutions/healthcare)
+
 ## The product
 
 **From "where is patient X" to "which bay has gone unwatched."**
