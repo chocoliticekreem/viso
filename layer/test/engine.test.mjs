@@ -2,6 +2,16 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createEngine, similarity, normaliseBayEvent } from '../lib/engine.mjs';
 
+test('repeated bays in one clip and redelivered clips are ignored', () => {
+  let now = 0;
+  const engine = createEngine({ clock: () => now });
+  const bays = [{ bay: 2, staff_stop: false }, { bay: 2, staff_stop: false }, { bay: 1, staff_stop: false }];
+  engine.ingest(bays, { item_url: 'https://viso/item/1' });
+  engine.ingest(bays, { item_url: 'https://viso/item/1' });
+  const fromClip = engine.snapshot().events.filter((e) => e.item_url === 'https://viso/item/1');
+  assert.equal(fromClip.length, 2);
+});
+
 test('null fields from Viso mean unknown, not empty or false', () => {
   const ev = normaliseBayEvent({ bay: 2, occupied: null, staff_stop: null, distress: null, occupant: null });
   assert.equal(ev.occupied, undefined);

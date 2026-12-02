@@ -28,25 +28,23 @@ So we threw the old code away. We kept the insight and rebuilt it fresh. We stop
 
 ## 1:15-2:10 Live demo
 
-[Switch to the Viso board. Clips are already in the watched folder.]
+Two parts. Viso is the eyes. CIC is the clinical memory.
 
-Here is a corridor. Three bays. Each has a coloured card: green, amber, red. That card stands in for the patient's NEWS2 score. In a real hospital, the bay links to the tracking board.
+[Viso board. Drop the corridor clip into New.] This is a staged corridor. The chairs are bays. Viso watches the clip and writes down facts for each bay: occupied, did a nurse stop, any distress, what the patient is wearing. No faces, no names. It sends those facts to CIC.
 
-Watch the board. [Clip lands.] A clip just arrived from the watched folder. Nobody uploaded it by hand.
+[Switch to the CIC dashboard.] CIC knows who is in each bay, because the nurse tagged them at intake. Bay 2 is P-1002, NEWS2 7. NEWS2 7 means obs every 30 minutes. Each patient has their own clock, so a fresh arrival never triggers an alert, and a stable patient stays quiet for hours. That is why this does not spam.
 
-The nurse visited Bay 1. She visited Bay 3. She walked past Bay 2. Bay 2 is red. Viso routes it to **Check now**.
+[Run `layer/demo.sh`. The clock runs 60x.] The nurse stops at Bay 1 and Bay 3 and walks past Bay 2. Thirty minutes pass. Bay 2 turns **Overdue**.
 
-[Point at the alert.] The alert lands in Teams, where nurses already are:
+[Switch to Slack.] One message, where the team already is:
 
-**"Bay 2 - NEWS2 7+ - no staff visit in 15 min."**
+**"Bay 2 - P-1002 - NEWS2 7 - no staff visit for 30 min - 30-min obs overdue."**
 
-[Next clip.] Here the nurse visits every bay. That clip goes to **Seen**. No noise.
+One alert, not one every clip. If nobody comes, it escalates once at an hour.
 
-[Next clip.] Here a patient slumps sideways in Bay 3. Distress. **Check now**.
+[Next.] Bay 3 slumps. Distress needs no history, so it goes straight out: **"Bay 3 - P-1003 - possible distress - check now."**
 
-[Switch to dashboard.] The dashboard shows patients in the corridor, wait time per bay, and minutes since the last staff visit. That last number is one nobody tracks today.
-
-If Viso is not sure, for example a blanket over a patient, it says **Unsure**. A human decides. It never fails silently.
+If the patient changes clothes or the bay empties, CIC does not guess. It asks the nurse to confirm. If Viso cannot tell, the clip lands in **Unsure** and a human looks.
 
 ## 2:10-2:30 Privacy
 

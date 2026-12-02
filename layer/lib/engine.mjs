@@ -215,9 +215,14 @@ export function createEngine({ clock = Date.now, send = null, persist = null, in
   function ingest(rawBays, meta = {}) {
     const list = Array.isArray(rawBays) ? rawBays : [];
     let applied = 0;
+    const seenBays = new Set();
     for (const raw of list) {
       const ev = normaliseBayEvent(raw);
       if (!ev) continue;
+      // Viso can repeat a bay within one payload or redeliver the same clip.
+      if (seenBays.has(ev.bay)) continue;
+      seenBays.add(ev.bay);
+      if (meta.item_url && state.events.some((e) => e.item_url === meta.item_url && e.bay === ev.bay)) continue;
       applyBayEvent(ev);
       applied++;
       state.events.unshift({ at: clock(), ...ev, source: meta.source ?? 'viso', item_url: meta.item_url });
