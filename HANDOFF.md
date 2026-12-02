@@ -5,6 +5,7 @@ The file any agent or human reads **before starting** and updates **before stopp
 ## Status
 
 - **Phase:** pre-event setup ✅ — repo + agent-docs system initialized 2026-12-02.
+- **Build direction: CIC — Central Imaging Control, rebuilt on Viso** (see `IDEA.md`): A&E corridor-care patient observation. The pub-themed ideas below are **backups / demo-fallbacks** if CIC won't converge on the night.
 - **Blockers:** none.
 - **Env vars needed:** _none yet — add names only, never values._
 
@@ -72,13 +73,14 @@ Auto-prepended by the pre-push hook (newest first, capped at 50).
 ## Repo state
 
 <!-- EVOLVE:BEGIN repo-state -->
-- Last evolved: 2026-12-02 18:47 UTC · branch `main` · commit `a20a3ec` · mode `pre-push`
-- Working tree: 1 uncommitted path(s) at evolve time
+- Last evolved: 2026-12-02 18:47 UTC · branch `main` · commit `308f887` · mode `manual`
+- Working tree: 4 uncommitted path(s) at evolve time
 <!-- EVOLVE:END repo-state -->
 
 ## Recent commits
 
 <!-- EVOLVE:BEGIN git-log -->
+- `308f887 docs(evolve): auto-update before push`
 - `a20a3ec docs: merge Viso Now platform research (docs.now.viso.ai) into SKILL.md, AGENTS.md, HANDOFF.md`
 - `dabe90b docs(evolve): refresh auto sections after hook tests`
 - `3bf2417 docs(evolve): auto-update before push`

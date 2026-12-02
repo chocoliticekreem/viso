@@ -18,6 +18,8 @@ Two parts: **principles** (stable) and the **decision log** (append-only, dated,
 | D2 | 2026-12-02 | Docs self-evolve via `.githooks/pre-push` + `scripts/docs-evolve.sh` (bash+git only) regenerating `EVOLVE:` auto-sections, appending a push log, auto-committing doc changes | User requirement: docs must self-evolve before every push to GitHub; bash-only keeps it portable across every teammate's machine | active |
 | D3 | 2026-12-02 | Staleness check (code changed without `HANDOFF.md` update) **warns** by default; `DOCS_STRICT=1` makes it block the push | Hackathon velocity — friction loses demos | active |
 | D4 | 2026-12-02 | Auto-sections are machine-owned via `<!-- EVOLVE:BEGIN/END key -->` markers; agents never edit inside them | Prevents edit wars between agents and the evolve script | active |
+| D5 | 2026-12-02 | Build direction: **CIC rebuilt on Viso** (`IDEA.md`) — A&E corridor-care observation from plain-language prompts; fresh build, no code from the old HealthHack repo | The vision pipeline is now the easy part; Viso's edge/on-prem/compliance moats clear hospital IG objections. Backup ideas stay in `HANDOFF.md` §Ideas | active |
+| D6 | 2026-12-02 | Evolve auto-commit rides the *next* push; pushes containing only `docs(evolve):` commits spawn nothing new | A commit can't describe itself — lag-by-one is the correct fix for the evolve-commit treadmill | active |
 
 ## Tonight's build — product design (fill in during the night)
 

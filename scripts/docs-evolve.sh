@@ -90,14 +90,35 @@ get_section() {
   ' "$f"
 }
 
+# section_changed <file> <key> <new-content-file> → 0 if the body would change
+section_changed() {
+  [ -f "$1" ] || return 1
+  get_section "$1" "$2" > "$TMP/old-section"
+  if cmp -s "$TMP/old-section" "$3"; then return 1; fi
+  return 0
+}
+
 # ------------------------------------------------------------------ step 1
-# Regenerate all AUTO sections (both modes).
+# Regenerate content AUTO sections. Only *material* changes (repo map, git
+# log, push log) refresh the repo-state timestamp and trigger an auto-commit
+# — otherwise every push would spawn an endless docs(evolve) treadmill.
 
-gen_repo_map   > "$TMP/repo-map";  replace_section AGENTS.md  repo-map   "$TMP/repo-map"
-gen_repo_state > "$TMP/state";     replace_section HANDOFF.md repo-state "$TMP/state"
-gen_git_log    > "$TMP/git-log";   replace_section HANDOFF.md git-log    "$TMP/git-log"
+gen_repo_map > "$TMP/repo-map"
+gen_git_log  > "$TMP/git-log"
 
-[ "$MODE" = "manual" ] && { echo "docs-evolve: AUTO sections regenerated"; exit 0; }
+MATERIAL=0
+if section_changed AGENTS.md  repo-map "$TMP/repo-map"; then MATERIAL=1; fi
+if section_changed HANDOFF.md git-log  "$TMP/git-log";  then MATERIAL=1; fi
+
+replace_section AGENTS.md  repo-map "$TMP/repo-map"
+replace_section HANDOFF.md git-log  "$TMP/git-log"
+
+if [ "$MODE" = "manual" ]; then
+  gen_repo_state > "$TMP/state"
+  replace_section HANDOFF.md repo-state "$TMP/state"
+  echo "docs-evolve: AUTO sections regenerated"
+  exit 0
+fi
 
 # ------------------------------------------------------------------ step 2
 # Pre-push only: parse pushed refs → push-log entries + changed-file list.
@@ -111,6 +132,17 @@ while read -r local_ref local_sha remote_ref remote_sha; do
   [ -n "${local_sha:-}" ] || continue
   [ "$local_sha" = "$ZERO" ] && continue          # ref deletion
   branch="${local_ref#refs/heads/}"
+  # Skip ranges made up entirely of our own docs(evolve) auto-commits —
+  # otherwise pushing the last evolve commit spawns another one forever.
+  if [ "${remote_sha:-$ZERO}" = "$ZERO" ]; then
+    nonevolve=$(git log --format=%s "$local_sha" --not --remotes 2>/dev/null | grep -cv '^docs(evolve):' || true)
+  else
+    nonevolve=$(git log --format=%s "$remote_sha..$local_sha" 2>/dev/null | grep -cv '^docs(evolve):' || true)
+  fi
+  if [ "${nonevolve:-0}" = "0" ]; then
+    echo "docs-evolve: \`$branch\` has only docs(evolve) commits in range — nothing to log"
+    continue
+  fi
   if [ "${remote_sha:-$ZERO}" = "$ZERO" ]; then
     range_desc="new branch"
     n=$(git rev-list --count "$local_sha" --not --remotes 2>/dev/null || echo "?")
@@ -130,9 +162,16 @@ done < "$TMP/refs"
 
 # Prepend entries to the push log (newest first, capped at 50 lines).
 if [ -s "$ENTRIES" ]; then
+  MATERIAL=1
   get_section HANDOFF.md push-log | grep -v '^_(no pushes yet)_$' > "$TMP/old-log" || true
   cat "$ENTRIES" "$TMP/old-log" | head -50 > "$TMP/new-log"
   replace_section HANDOFF.md push-log "$TMP/new-log"
+fi
+
+# Refresh the repo-state timestamp only when something material changed.
+if [ "$MATERIAL" = "1" ]; then
+  gen_repo_state > "$TMP/state"
+  replace_section HANDOFF.md repo-state "$TMP/state"
 fi
 
 # ------------------------------------------------------------------ step 3
