@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # viso
 
 Team repo for the **Vision AI Agent Night** — *"Build Your API to the Physical World"*, hosted by [Viso Now](https://viso.ai) in London. This repo is the team's shared memory: agent docs, decisions, prompts, integration code, and demo assets for whatever we build on the night.
@@ -30,3 +31,44 @@ Sections wrapped in `<!-- EVOLVE:BEGIN ... -->` / `<!-- EVOLVE:END ... -->` are 
 - **Links:** [Event page](https://luma.com/4je68w8f) · [Free credits](https://now.viso.ai/r/VISIONNIGHTS) · [Discord](https://discord.gg/yJw3BpgCG) · [Partner program](https://viso.ai/partner-program) · [Footage](https://www.pexels.com) · [Compressor](https://www.freeconvert.com/video-compressor)
 
 Full event brief and tonight's run-of-show live in [`HANDOFF.md`](HANDOFF.md).
+=======
+# CIC: Corridor care on Viso
+
+Viso is the eyes, CIC is the clinical memory. See `IDEA.md` for the why, `PITCH.md` for the 3-minute script.
+
+## Run the demo
+
+1. Start the layer (keep the terminal open):
+
+   ```
+   SLACK_WEBHOOK_URL=<corridor-care incoming webhook> DEMO_SPEED=60 PORT=8787 node layer/server.mjs
+   ```
+
+   The webhook URL lives in the Slack app "Corridor Care" (api.slack.com/apps → Incoming Webhooks). It is never committed.
+
+2. Expose it to Viso:
+
+   ```
+   cloudflared tunnel --url http://localhost:8787
+   ```
+
+   Quick-tunnel URLs change on every restart. If it changes, update Viso → Connectors → Webhook with `<new url>/api/viso`.
+
+3. Open `http://localhost:8787` (CIC dashboard), the Viso board for "Corridor Care Monitor", and Slack `#new-channel`.
+
+4. On stage:
+   - Drop `footage/clips/cic_waiting_bays.mp4` into the Viso board's New column. Viso posts per-bay facts to the layer.
+   - Click "Reset demo" on the dashboard, then run `bash layer/demo.sh`. About 35 s later Bay 2 (NEWS2 7) is overdue and Bay 3 shows possible distress, and both alerts land in Slack.
+
+## Checks
+
+```
+node --test "layer/test/*.test.mjs"
+```
+
+## Known limits
+
+- Viso analyses each clip on its own; all cross-clip timing lives in the layer.
+- The webhook has no auth for the demo (fictional data only). Set `WEBHOOK_TOKEN` and an API Key header in Viso before any real use.
+- State is a JSON file on the laptop. A pilot needs a real store and the ED tracking-board integration described in `IDEA.md`.
+>>>>>>> 405c290 (Add demo runbook)
